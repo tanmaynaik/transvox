@@ -6,10 +6,15 @@ import assemblyai as aai
 import os
 import requests
 
-client = Murf(
-    api_key="ap2_54e91e5e-8ac8-4d96-ab04-cdae5ff7a0f3",
-)
-aai.settings.api_key = "dbdf9b629dcb4adba4a4cdd12a2ecf51"
+def require_api_key(name):
+    api_key = os.getenv(name)
+    if not api_key:
+        raise RuntimeError(f"Missing required environment variable: {name}")
+    return api_key
+
+
+def get_murf_client():
+    return Murf(api_key=require_api_key("MURF_API_KEY"))
 
 
 def translate_text(text, target_lang):
@@ -17,7 +22,7 @@ def translate_text(text, target_lang):
     Translate text using Murf API
     """
     try:
-        response = client.text.translate(
+        response = get_murf_client().text.translate(
             target_language=target_lang,
             texts=[text],
         )
@@ -150,7 +155,7 @@ def generate_speech(text, voice_id="en-US-Wavenet-D"):
     Generate speech using Murf API
     """
     try:
-        response = client.text_to_speech.synthesize(
+        response = get_murf_client().text_to_speech.synthesize(
             voice_id=voice_id,
             text=text,
             output_format="mp3",
@@ -166,7 +171,7 @@ def transcribe_audio(file_path):
     """
     try:
         # Upload the audio file to AssemblyAI
-        headers = {"authorization": "dbdf9b629dcb4adba4a4cdd12a2ecf51"}
+        headers = {"authorization": require_api_key("ASSEMBLYAI_API_KEY")}
         with open(file_path, "rb") as audio_file:
             upload_response = requests.post(
                 "https://api.assemblyai.com/v2/upload",
@@ -221,6 +226,7 @@ def process_audio():
 
         # Transcribe the audio using AssemblyAI
         # transcription = transcribe_audio(file_path)
+        aai.settings.api_key = require_api_key("ASSEMBLYAI_API_KEY")
         config = aai.TranscriptionConfig(speech_model=aai.SpeechModel.universal)
         transcript = aai.Transcriber(config=config).transcribe(file_path)
 
