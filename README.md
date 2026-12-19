@@ -64,6 +64,8 @@ python app.py
 ```
 
 - Backend runs at http://localhost:5000
+- Set `MURF_API_KEY` and `ASSEMBLYAI_API_KEY` in your environment before starting the backend; do not commit them.
+- Revoke and replace any API keys that were previously committed.
 
 ## Acknowledgements
 
